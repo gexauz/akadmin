@@ -1,9 +1,0 @@
-import React,{useState} from 'react';
-import {Trash2,X,AlertTriangle} from 'lucide-react';
-import {apiRequest} from '../api/client';
-export default function ArchiveAction({recordLabel='this record',endpoint,record,onArchived}){
- const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const archive=async()=>{if(!endpoint||!record?.id)return;setBusy(true);setError('');try{await apiRequest(`${endpoint}/${record.id}`,{method:'PUT',body:JSON.stringify({is_active:false})});setOpen(false);onArchived?.(record); }catch(e){setError(e.message||'Unable to deactivate this record.');}finally{setBusy(false);}};
- return <><button type="button" className="geo-row-delete" title="Move to Trash" aria-label={`Move ${recordLabel} to Trash`} onClick={()=>setOpen(true)}><Trash2 size={15}/></button>
- {open&&<div className="archive-info-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget&&!busy)setOpen(false);}}><section className="archive-info-modal" role="dialog" aria-modal="true" aria-labelledby="archive-confirm-title"><div className="archive-info-icon"><AlertTriangle size={22}/></div><button className="archive-info-close" type="button" onClick={()=>setOpen(false)} disabled={busy} aria-label="Close"><X size={18}/></button><h2 id="archive-confirm-title">Move record to Trash?</h2><p>This will set <code>is_active = false</code>. The record will be unavailable in active lists and can be reactivated from System Admin → Trash.</p>{error&&<div className="archive-action-error">{error}</div>}<div className="archive-info-actions"><button type="button" className="geo-secondary" onClick={()=>setOpen(false)} disabled={busy}>Cancel</button><button type="button" className="geo-primary" onClick={archive} disabled={busy}>{busy?'Moving…':'Move to Trash'}</button></div></section></div>}</>;
-}
