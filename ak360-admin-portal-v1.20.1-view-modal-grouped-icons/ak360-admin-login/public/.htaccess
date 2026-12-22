@@ -1,0 +1,12 @@
+# Serve static files directly; route application paths through the Vite-built SPA entry.
+Options -MultiViews
+RewriteEngine On
+RewriteBase /demo/akwebsite/
+
+# Preserve existing files and directories (JS, CSS, images, fonts, etc.).
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# React Router fallback for direct navigation and browser refresh.
+RewriteRule ^ index.html [L]
